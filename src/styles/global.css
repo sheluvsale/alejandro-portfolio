@@ -19,6 +19,8 @@
     color: var(--color-cream);
     scroll-behavior: smooth;
     scroll-padding-top: 6.5rem;
+    /* The progress bar at the top of the page replaces the native scrollbar. */
+    scrollbar-width: none;
   }
 
   :focus-visible {

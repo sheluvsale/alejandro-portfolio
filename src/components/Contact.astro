@@ -9,7 +9,7 @@ interface Props {
 const { lang } = Astro.props;
 const t = ui[lang];
 const options = ["web", "video", "both"] as const;
-const mailto = (need: (typeof options)[number]) => `mailto:${contact.email}?subject=${encodeURIComponent(t.subjects[need])}`;
+const mailto = (need: (typeof options)[number] | "none") => `mailto:${contact.email}?subject=${encodeURIComponent(t.subjects[need])}`;
 const socials = [
   { name: "Instagram", url: contact.instagram },
   { name: "GitHub", url: contact.github },
@@ -22,14 +22,14 @@ const socials = [
   aria-label={t.contactTitle}
   class="bg-(--back) text-(--front) transition-colors duration-300 [--back:var(--color-brand)] [--front:var(--color-cream)] has-[[value=both]:checked]:[--back:var(--color-panel)] has-[[value=video]:checked]:[--back:var(--color-cream)] has-[[value=video]:checked]:[--front:var(--color-ink)]"
 >
-  <div class="mx-auto flex min-h-[calc(100svh-5rem)] max-w-[1500px] flex-col justify-between gap-16 px-4 py-16 sm:px-8 md:py-20">
+  <div class="mx-auto flex min-h-[calc(100svh-5rem)] max-w-[1500px] flex-col justify-center gap-16 px-4 py-16 sm:px-8 md:py-20">
     <fieldset>
       <legend class="font-display text-[clamp(3.5rem,11vw,10rem)] leading-[0.88] font-extrabold">{t.need}</legend>
       <div class="mt-5 flex flex-wrap gap-2 font-display text-[clamp(2.25rem,6.5vw,6rem)] leading-none font-extrabold md:mt-8 md:gap-3">
         {
-          options.map((option, i) => (
+          options.map((option) => (
             <label class="cursor-pointer rounded-full border-3 border-current px-[0.45em] pt-[0.14em] pb-[0.2em] transition-colors has-checked:border-(--front) has-checked:bg-(--front) has-checked:text-(--back) has-focus-visible:outline-3 has-focus-visible:outline-offset-4 has-focus-visible:outline-current">
-              <input type="radio" name="need" value={option} checked={i === 0} data-href={mailto(option)} class="sr-only" />
+              <input type="radio" name="need" value={option} data-href={mailto(option)} class="sr-only" />
               {t.needs[option]}
             </label>
           ))
@@ -38,8 +38,9 @@ const socials = [
     </fieldset>
 
     <div>
-      <div class="flex flex-wrap gap-2 text-xl font-semibold">
-        <a data-write href={mailto("web")} class="rounded-full bg-(--front) px-7 py-4 text-(--back) outline-(--front) transition-opacity hover:opacity-80">
+      <p class="font-display text-[clamp(2.25rem,6vw,5.5rem)] leading-none font-extrabold">{contact.email}</p>
+      <div class="mt-6 flex flex-wrap gap-2 font-display text-3xl leading-none font-extrabold md:gap-3 md:text-4xl">
+        <a data-write href={mailto("none")} class="rounded-full bg-(--front) px-8 py-4 md:px-10 md:py-5 text-(--back) outline-(--front) transition-opacity hover:opacity-80">
           {t.write}
         </a>
         <button
@@ -47,12 +48,11 @@ const socials = [
           data-copy={contact.email}
           data-done={t.copied}
           aria-live="polite"
-          class="rounded-full border-3 border-current px-7 py-3.5 outline-current transition-opacity hover:opacity-70"
+          class="rounded-full border-3 border-current px-8 py-3.5 md:px-10 md:py-4.5 outline-current transition-opacity hover:opacity-70"
         >
           {t.copy}
         </button>
       </div>
-      <p class="mt-6 font-display text-[clamp(2.25rem,6vw,5.5rem)] leading-none font-extrabold">{contact.email}</p>
       <div class="mt-10 flex flex-wrap items-center justify-between gap-x-10 gap-y-3 font-semibold">
         <ul class="flex gap-8">
           {

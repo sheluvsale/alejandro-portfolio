@@ -35,6 +35,25 @@ const canonical = lang === "en" ? en : es;
     <Font cssVariable="--font-text" preload />
   </head>
   <body class="font-sans text-lg antialiased">
+    <div data-progress aria-hidden="true" class="pointer-events-none fixed inset-x-0 top-0 z-20 h-1 origin-left scale-x-0 bg-cream"></div>
     <slot />
+    <script>
+      const bar = document.querySelector<HTMLElement>("[data-progress]")!;
+      const update = () => {
+        const max = document.documentElement.scrollHeight - innerHeight;
+        bar.style.scale = `${max > 0 ? Math.min(scrollY / max, 1) : 0} 1`;
+      };
+      addEventListener("scroll", update, { passive: true });
+      // Also fires once on start, and again whenever the page changes height.
+      new ResizeObserver(update).observe(document.body);
+    </script>
+    <script>
+      import Lenis from "lenis";
+      import "lenis/dist/lenis.css";
+
+      if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+        new Lenis({ autoRaf: true, anchors: true, autoToggle: true });
+      }
+    </script>
   </body>
 </html>
