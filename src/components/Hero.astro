@@ -1,138 +1,246 @@
 ---
+import { getImage, Image } from "astro:assets";
+import { reels, sites } from "../data/work";
+import { ui, type Lang } from "../i18n/ui";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+
+// The hero is an editing timeline: one track of websites, one of videos.
+// Cuts on the two tracks don't line up, so every position gives a different pair.
+const webCuts = [0, 0.21, 0.4, 0.61, 0.8, 1];
+const videoCuts = [0, 0.13, 0.29, 0.45, 0.6, 0.77, 1];
+
+const pages = sites.flatMap(({ name, image, page }) => (image && page ? [{ name, image, page }] : [])).slice(0, webCuts.length - 1);
+const webClips = await Promise.all(
+  pages.map(async ({ name, image }, i) => ({
+    name,
+    from: webCuts[i],
+    to: webCuts[i + 1],
+    strip: (await getImage({ src: image, width: 180 })).src,
+  })),
+);
+const videoClips = await Promise.all(
+  reels.slice(0, 6).map(async ({ title, cover, loop }, i) => ({
+    name: title[lang],
+    from: videoCuts[i],
+    to: videoCuts[i + 1],
+    loop,
+    strip: (await getImage({ src: cover, width: 80 })).src,
+    poster: (await getImage({ src: cover, width: 540 })).src,
+  })),
+);
+const tracks = [
+  { clips: webClips, style: "bg-brand text-cream" },
+  { clips: videoClips, style: "bg-cream text-ink" },
+];
 ---
 
-<section id="hero" class="relative min-h-screen flex items-center justify-center overflow-hidden pt-16">
-  <!-- Parallax decorative orbiting elements -->
-  <div id="hero-parallax" class="absolute inset-0 pointer-events-none">
-    <div class="parallax-item absolute top-[20%] left-[12%] w-3 h-3 rounded-full bg-blue-400/60" data-depth="0.4"></div>
-    <div class="parallax-item absolute top-[30%] right-[15%] w-4 h-4 rounded-full bg-cyan-400/50" data-depth="0.7"></div>
-    <div class="parallax-item absolute bottom-[25%] left-[20%] w-2 h-2 rounded-full bg-blue-300/60" data-depth="0.5"></div>
-    <div class="parallax-item absolute bottom-[30%] right-[22%] w-3 h-3 rounded-full bg-cyan-300/50" data-depth="0.9"></div>
-    <div class="parallax-item absolute top-[50%] left-[8%] w-16 h-16 rounded-xl border border-blue-500/20 rotate-12" data-depth="0.3"></div>
-    <div class="parallax-item absolute top-[18%] right-[10%] w-20 h-20 rounded-full border border-cyan-500/15" data-depth="0.6"></div>
-  </div>
-
-  <div id="hero-content" class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-    <div data-aos="zoom-in">
-      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full glass text-sm text-blue-400 mb-8 border border-blue-500/20 pulse-ring">
-        <span class="w-2 h-2 rounded-full bg-blue-400"></span>
-        Disponible para proyectos
+<section class="mx-auto max-w-[1500px] overflow-x-clip px-4 pt-6 sm:px-8 md:pt-8" data-hero data-play={t.play} data-pause={t.pause}>
+  <div class="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] lg:items-center lg:gap-10">
+    <div>
+      <h1 class="font-display text-[clamp(3.25rem,14vw,6rem)] leading-[0.88] font-extrabold tracking-[-0.01em] text-balance lg:text-[clamp(3.25rem,calc(8vw-1.75rem),5.9rem)]">
+        <span class="block">{t.headline[0]}</span>{" "}
+        <span class="block">{t.headline[1]}</span>
+      </h1>
+      <div class="mt-7 flex gap-2 font-semibold">
+        <a href="#web" class="rounded-full bg-brand px-6 py-3 transition-colors hover:bg-cream hover:text-ink">{t.seeWeb}</a>
+        <a href="#video" class="rounded-full bg-cream px-6 py-3 text-ink transition-colors hover:bg-mist">{t.seeVideo}</a>
       </div>
     </div>
 
-    <h1 class="font-heading text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold tracking-tight mb-6">
-      <span class="block text-white text-glow" data-aos="fade-up" data-aos-delay="100">Manuel Alejandro</span>
-      <span class="block gradient-text mt-2" data-aos="fade-up" data-aos-delay="250">de Jesús Castillo</span>
-    </h1>
-
-    <div class="mb-8" data-aos="fade-up" data-aos-delay="400">
-      <p class="text-lg sm:text-xl text-slate-300 max-w-2xl mx-auto leading-relaxed">
-        <span id="typed-text" class="font-medium"></span><span id="type-cursor" class="text-blue-400">|</span>
-      </p>
-    </div>
-
-    <div class="flex flex-col sm:flex-row items-center justify-center gap-4" data-aos="fade-up" data-aos-delay="550">
-      <a href="#projects" class="btn-shimmer px-8 py-4 bg-blue-600 text-white font-semibold rounded-xl hover:bg-blue-500 transition-all hover:-translate-y-0.5 shadow-lg shadow-blue-500/25">
-        Ver mis proyectos
-      </a>
-      <a href="#contact" class="px-8 py-4 glass text-white font-semibold rounded-xl border border-blue-500/20 hover:border-blue-500/40 hover:bg-blue-600/10 transition-all">
-        Contáctame
-      </a>
-    </div>
-
-    <div class="mt-12 flex items-center justify-center gap-6" data-aos="fade-up" data-aos-delay="700">
-      <a href="https://github.com/sheluvsale" target="_blank" rel="noopener noreferrer"
-         class="p-3 glass rounded-xl text-slate-400 hover:text-white hover:border-blue-500/40 transition-all hover:-translate-y-1 hover:scale-110" aria-label="GitHub">
-        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53.64 1.53.64.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02A9.6 9.6 0 0112 6.8c.85.004 1.71.11 2.51.32 1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0012 2z"/></svg>
-      </a>
-      <a href="https://www.instagram.com/ale.cast_28/" target="_blank" rel="noopener noreferrer"
-         class="p-3 glass rounded-xl text-slate-400 hover:text-pink-400 hover:border-pink-500/40 transition-all hover:-translate-y-1 hover:scale-110" aria-label="Instagram">
-        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 01-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 017.8 2zm-.2 2A3.6 3.6 0 004 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 003.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6zm9.65 1.5a1.25 1.25 0 110 2.5 1.25 1.25 0 010-2.5zM12 7a5 5 0 110 10 5 5 0 010-10zm0 2a3 3 0 100 6 3 3 0 000-6z"/></svg>
-      </a>
+    <div class="relative h-[19rem] sm:h-[26rem] lg:flex lg:h-[clamp(22rem,54svh,31rem)] lg:gap-1.5" aria-hidden="true">
+      <div data-screen class="relative h-full overflow-hidden rounded-2xl bg-panel md:rounded-3xl lg:flex-1">
+        {
+          pages.map(({ page }, i) => (
+            <Image
+              data-page
+              src={page}
+              alt=""
+              widths={[480, 800, 1200]}
+              sizes="(min-width: 1024px) 40vw, 100vw"
+              loading={i ? "lazy" : "eager"}
+              hidden={i > 0}
+              class="absolute top-0 left-0 h-auto w-full"
+            />
+          ))
+        }
+      </div>
+      <div class="absolute right-3 -bottom-4 aspect-[9/16] h-[78%] overflow-hidden rounded-2xl bg-panel ring-6 ring-ink lg:relative lg:inset-auto lg:h-full lg:rounded-3xl lg:ring-0">
+        {
+          videoClips.map(({ loop, poster }, i) => (
+            <video
+              data-clip
+              src={loop}
+              poster={i ? undefined : poster}
+              data-poster={poster}
+              hidden={i > 0}
+              muted
+              loop
+              playsinline
+              preload="none"
+              tabindex="-1"
+              class="absolute inset-0 size-full object-cover"
+            />
+          ))
+        }
+      </div>
     </div>
   </div>
 
-  <a href="#about" class="absolute bottom-8 left-1/2 -translate-x-1/2 text-slate-500 hover:text-blue-400 transition-colors animate-bounce" aria-label="Scroll">
-    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
-  </a>
+  <div class="mt-10 flex items-stretch gap-2 lg:mt-8">
+    <button
+      type="button"
+      data-toggle
+      aria-label={t.play}
+      class="flex w-12 shrink-0 items-center justify-center rounded-xl bg-cream text-ink transition-colors hover:bg-mist md:w-16"
+    >
+      <svg viewBox="0 0 24 24" class="size-7 fill-current" aria-hidden="true">
+        <path data-icon="play" d="M7 4v16l13-8z"></path>
+        <path data-icon="pause" d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z" style="display:none"></path>
+      </svg>
+    </button>
+    <div class="relative min-w-0 flex-1 rounded-lg has-focus-visible:outline-3 has-focus-visible:outline-offset-4 has-focus-visible:outline-cream">
+      <div class="space-y-1" aria-hidden="true">
+        {
+          tracks.map(({ clips, style }) => (
+            <div class="relative h-14 md:h-[4.5rem]" data-track>
+              {clips.map(({ name, from, to, strip }) => (
+                <div
+                  data-from={from}
+                  data-to={to}
+                  data-name={name}
+                  class:list={["absolute inset-y-0 flex flex-col overflow-hidden rounded-lg", style]}
+                  style={`left:${from * 100}%;width:calc(${(to - from) * 100}% - 3px)`}
+                >
+                  <span class="hidden truncate px-2.5 py-0.5 text-base leading-snug font-semibold md:block">{name}</span>
+                  <span
+                    class="mx-0.5 mt-1.5 mb-0.5 flex-1 rounded-md bg-left bg-repeat-x md:mt-0"
+                    style={`background-image:url(${strip});background-size:auto 100%`}
+                  />
+                </div>
+              ))}
+            </div>
+          ))
+        }
+      </div>
+      <div data-playhead class="pointer-events-none absolute -top-3 -bottom-2 left-0 w-full" aria-hidden="true">
+        <div class="absolute inset-y-0 -left-[1.5px] w-[3px] rounded-full bg-cream shadow-[0_0_0_2px_var(--color-ink)]"></div>
+        <div class="absolute top-0 -left-2.5 h-5 w-5 rounded-t-md rounded-b-full bg-cream shadow-[0_0_0_2px_var(--color-ink)]"></div>
+      </div>
+      <input type="range" min="0" max="1000" value="0" aria-label={t.scrub} class="scrubber absolute inset-0 size-full" />
+    </div>
+  </div>
+  <p class="mt-4 text-base text-mist" aria-hidden="true">{t.scrub}</p>
 </section>
 
 <script>
-  // Typing effect
-  const phrases = ['Developer', 'Creator', 'Tech Enthusiast', 'Problem Solver'];
-  const typedEl = document.getElementById('typed-text');
-  let pi = 0;
-  let ci = 0;
-  let deleting = false;
+  const hero = document.querySelector<HTMLElement>("[data-hero]")!;
+  const all = <T extends Element>(selector: string) => [...hero.querySelectorAll<T>(selector)];
+  const screen = hero.querySelector<HTMLElement>("[data-screen]")!;
+  const playhead = hero.querySelector<HTMLElement>("[data-playhead]")!;
+  const slider = hero.querySelector<HTMLInputElement>("input")!;
+  const toggle = hero.querySelector<HTMLButtonElement>("[data-toggle]")!;
+  const pages = all<HTMLImageElement>("[data-page]");
+  const videos = all<HTMLVideoElement>("[data-clip]");
+  const [webTrack, videoTrack] = all<HTMLElement>("[data-track]").map((track) =>
+    [...track.children].map((clip) => {
+      const { from, to, name } = (clip as HTMLElement).dataset;
+      return { from: Number(from), to: Number(to), name: name! };
+    }),
+  );
 
-  function type() {
-    if (!typedEl) return;
-    const current = phrases[pi];
-    if (deleting) {
-      ci--;
-      typedEl.textContent = current.substring(0, ci);
-      if (ci <= 0) {
-        deleting = false;
-        pi = (pi + 1) % phrases.length;
-        setTimeout(type, 400);
-        return;
+  const DURATION = 40_000;
+  let time = 0;
+  let playing = false;
+  let visible = true;
+  let last = 0;
+  let frame = 0;
+
+  type Clip = (typeof webTrack)[number];
+  const locate = (track: Clip[]) => {
+    const index = Math.max(0, track.findIndex(({ to }) => time < to));
+    const { from, to } = track[index];
+    return { index, progress: (time - from) / (to - from) };
+  };
+
+  function render() {
+    const web = locate(webTrack);
+    const video = locate(videoTrack);
+
+    pages.forEach((page, i) => {
+      // Un-hiding the next one early gives it time to load.
+      page.hidden = i !== web.index && i !== web.index + 1;
+      page.style.opacity = i === web.index ? "1" : "0";
+    });
+    const page = pages[web.index];
+    const travel = Math.min(page.offsetHeight - screen.offsetHeight, screen.offsetHeight * 1.8);
+    const eased = Math.min(1, Math.max(0, (web.progress - 0.2) / 0.75));
+    page.style.transform = `translateY(${-Math.max(0, travel) * eased}px)`;
+
+    videos.forEach((clip, i) => {
+      const active = i === video.index;
+      if (i <= video.index + 1 && !clip.poster) clip.poster = clip.dataset.poster!;
+      clip.hidden = !active;
+      if (active && playing && visible) clip.play().catch(() => {});
+      else if (!clip.paused) clip.pause();
+      if (active && !playing) {
+        if (clip.duration) clip.currentTime = video.progress * clip.duration;
+        else if (time > 0) clip.preload = "auto";
       }
-      setTimeout(type, 45);
-    } else {
-      ci++;
-      typedEl.textContent = current.substring(0, ci);
-      if (ci >= current.length) {
-        deleting = true;
-        setTimeout(type, 1600);
-        return;
-      }
-      setTimeout(type, 90);
-    }
-  }
-  type();
-
-  // Parallax on mouse move
-  const parallaxItems = document.querySelectorAll<HTMLElement>('.parallax-item');
-  const heroContent = document.getElementById('hero-content');
-  const heroSection = document.getElementById('hero');
-
-  heroSection?.addEventListener('mousemove', (e) => {
-    const cx = window.innerWidth / 2;
-    const cy = window.innerHeight / 2;
-    const dx = (e.clientX - cx) / cx;
-    const dy = (e.clientY - cy) / cy;
-
-    parallaxItems.forEach((item) => {
-      const depth = parseFloat(item.dataset.depth || '0.5');
-      item.style.transform = `translate(${dx * depth * 40}px, ${dy * depth * 40}px)`;
     });
 
-    if (heroContent) {
-      heroContent.style.transform = `translate(${dx * 8}px, ${dy * 8}px)`;
-    }
+    playhead.style.transform = `translateX(${time * 100}%)`;
+    slider.value = String(Math.round(time * 1000));
+    slider.setAttribute("aria-valuetext", `${webTrack[web.index].name}, ${videoTrack[video.index].name}`);
+  }
+
+  function tick(now: number) {
+    time = (time + Math.min(now - last, 100) / DURATION) % 1;
+    last = now;
+    render();
+    frame = requestAnimationFrame(tick);
+  }
+
+  function update() {
+    cancelAnimationFrame(frame);
+    toggle.setAttribute("aria-label", playing ? hero.dataset.pause! : hero.dataset.play!);
+    toggle.querySelector<SVGElement>("[data-icon=play]")!.style.display = playing ? "none" : "";
+    toggle.querySelector<SVGElement>("[data-icon=pause]")!.style.display = playing ? "" : "none";
+    if (playing && visible) {
+      last = performance.now();
+      frame = requestAnimationFrame(tick);
+    } else render();
+  }
+
+  toggle.addEventListener("click", () => {
+    playing = !playing;
+    update();
   });
 
-  heroSection?.addEventListener('mouseleave', () => {
-    parallaxItems.forEach((item) => { item.style.transform = ''; });
-    if (heroContent) heroContent.style.transform = '';
+  // While dragging, the visitor is in control; afterwards it carries on if it was playing.
+  let resume = false;
+  slider.addEventListener("input", () => {
+    resume ||= playing;
+    playing = false;
+    time = Math.min(Number(slider.value) / 1000, 0.9999);
+    update();
+  });
+  slider.addEventListener("change", () => {
+    playing = resume;
+    resume = false;
+    update();
   });
 
-  // Scroll-based parallax fade
-  window.addEventListener('scroll', () => {
-    const scrolled = window.scrollY;
-    if (heroContent && scrolled < window.innerHeight) {
-      heroContent.style.opacity = String(Math.max(0, 1 - scrolled / 600));
-    }
-  }, { passive: true });
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    update();
+  }).observe(hero);
+
+  playing = matchMedia("(prefers-reduced-motion: no-preference)").matches;
+  update();
 </script>
-
-<style>
-  .parallax-item {
-    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-    will-change: transform;
-  }
-  #hero-content {
-    transition: transform 0.2s ease-out;
-    will-change: transform;
-  }
-</style>

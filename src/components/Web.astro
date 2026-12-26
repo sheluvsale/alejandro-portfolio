@@ -1,0 +1,59 @@
+---
+import { Image } from "astro:assets";
+import { sites } from "../data/work";
+import { ui, type Lang } from "../i18n/ui";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+// Two uneven pairs, then rows of three.
+const spans = ["md:col-span-7", "md:col-span-5", "md:col-span-5", "md:col-span-7"];
+---
+
+<section id="web" class="mx-auto max-w-[1500px] px-4 pt-24 sm:px-8 md:pt-36">
+  <h2 class="font-display text-6xl leading-none font-extrabold md:text-8xl">{t.webTitle}</h2>
+  <ul class="mt-8 grid gap-x-1.5 gap-y-10 md:grid-cols-12">
+    {
+      sites.map(({ name, url, image, page, desc, ownBrand }, i) => {
+        const span = spans[i] ?? "md:col-span-4";
+        const Tag = url ? "a" : "div";
+        const link = url ? { href: url, target: "_blank", rel: "noopener noreferrer" } : {};
+        return (
+          <li class={span}>
+            <Tag {...link} class="group block">
+              {image ? (
+                <div class="page-frame relative h-[62vw] overflow-clip rounded-3xl bg-panel outline-1 -outline-offset-1 outline-cream/15 md:h-[clamp(20rem,36vw,34rem)]">
+                  <Image
+                    src={page ?? image}
+                    alt=""
+                    widths={[480, 800, 1200]}
+                    sizes={span === "md:col-span-7" ? "(min-width: 768px) 58vw, 100vw" : "(min-width: 768px) 42vw, 100vw"}
+                    class:list={["w-full", page ? "h-auto" : "h-full object-cover"]}
+                  />
+                </div>
+              ) : (
+                <div
+                  aria-hidden="true"
+                  class="flex h-[62vw] w-full md:h-[clamp(20rem,36vw,34rem)] items-end rounded-3xl bg-brand p-6 font-display text-[clamp(4.5rem,8vw,8rem)] leading-[0.8] font-extrabold md:p-9"
+                >
+                  {name}
+                </div>
+              )}
+              <div class="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-1">
+                <h3 class="font-display text-4xl leading-none font-bold decoration-cream decoration-4 underline-offset-8 group-[a]:group-hover:underline">{name}</h3>
+                {ownBrand && (
+                  <p class="rounded-full bg-brand px-3.5 py-1 text-base font-semibold">{t.ownBrand}</p>
+                )}
+              </div>
+              <p class="mt-1 px-1 text-mist">{desc[lang]}</p>
+              {url && <span class="sr-only">({t.newTab})</span>}
+            </Tag>
+          </li>
+        );
+      })
+    }
+  </ul>
+</section>

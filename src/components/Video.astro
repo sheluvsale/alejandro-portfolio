@@ -1,0 +1,128 @@
+---
+import { Image } from "astro:assets";
+import { reels } from "../data/work";
+import { ui, type Lang } from "../i18n/ui";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+---
+
+<section id="video" class="mt-24 bg-cream text-ink md:mt-36">
+  <div class="mx-auto max-w-[1500px] px-4 py-20 sm:px-8 md:pt-28 md:pb-44">
+  <h2 class="font-display text-6xl leading-none font-extrabold md:text-8xl">{t.videoTitle}</h2>
+  <ul class="mt-8 grid grid-cols-2 gap-x-1.5 gap-y-10 md:grid-cols-3 md:gap-y-14">
+    {
+      reels.map(({ title, desc, driveId, cover, loop }) => (
+        <li class="md:[&:nth-child(3n+2)]:translate-y-20">
+          {/* Without JavaScript this is a plain link to the video on Drive. */}
+          <a
+            href={`https://drive.google.com/file/d/${driveId}/view`}
+            data-player={`https://drive.google.com/file/d/${driveId}/preview`}
+            data-title={title[lang]}
+            class="group block"
+          >
+            <div class="relative">
+              <Image
+                src={cover}
+                alt=""
+                widths={[400, 640, 960]}
+                sizes="(min-width: 768px) 33vw, 50vw"
+                class="aspect-[9/16] w-full rounded-2xl bg-panel object-cover md:rounded-3xl"
+              />
+              <video
+                data-loop
+                src={loop}
+                muted
+                playsinline
+                preload="none"
+                tabindex="-1"
+                aria-hidden="true"
+                class="absolute inset-0 size-full rounded-2xl object-cover opacity-0 transition-opacity duration-300 md:rounded-3xl"
+              />
+              <span class="absolute bottom-3 left-3 rounded-full bg-ink px-4 py-2 text-base font-semibold text-cream transition-colors group-hover:bg-brand md:bottom-4 md:left-4">
+                {t.watch}
+              </span>
+            </div>
+            <h3 class="mt-4 px-1 font-display text-3xl leading-none font-bold md:text-4xl">{title[lang]}</h3>
+            <p class="mt-1 px-1">{desc[lang]}</p>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  </div>
+
+  <dialog id="player" class="m-auto max-h-none max-w-none bg-transparent text-cream backdrop:bg-ink/90">
+    <div class="w-[min(calc(100vw-2rem),calc((100dvh-6rem)*9/16))]">
+      <button
+        type="button"
+        class="mb-2 ml-auto block rounded-full bg-cream px-5 py-2 font-semibold text-ink transition-colors hover:bg-brand hover:text-cream"
+      >
+        {t.close}
+      </button>
+      <div data-frame class="aspect-[9/16] overflow-hidden rounded-2xl bg-panel"></div>
+    </div>
+  </dialog>
+</section>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>("#player")!;
+  const frame = dialog.querySelector<HTMLElement>("[data-frame]")!;
+
+  document.querySelectorAll<HTMLAnchorElement>("a[data-player]").forEach((link) => {
+    link.addEventListener("click", (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      const iframe = document.createElement("iframe");
+      iframe.src = link.dataset.player!;
+      iframe.title = link.dataset.title!;
+      iframe.allow = "autoplay; fullscreen";
+      iframe.allowFullscreen = true;
+      iframe.className = "size-full";
+      frame.replaceChildren(iframe);
+      dialog.setAttribute("aria-label", link.dataset.title!);
+      dialog.showModal();
+      document.documentElement.style.overflow = "hidden";
+    });
+  });
+
+  dialog.querySelector("button")!.addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+  // Removing the iframe is what stops the sound.
+  dialog.addEventListener("close", () => {
+    frame.replaceChildren();
+    document.documentElement.style.overflow = "";
+  });
+
+  // Silent previews: on hover with a mouse, once per pass through the screen on touch.
+  const motion = matchMedia("(prefers-reduced-motion: no-preference)").matches;
+  const hover = matchMedia("(hover: hover)").matches;
+  const start = (video: HTMLVideoElement) => {
+    video.currentTime = 0;
+    video.play().then(() => video.classList.remove("opacity-0"), () => {});
+  };
+  const stop = (video: HTMLVideoElement) => {
+    video.pause();
+    video.classList.add("opacity-0");
+  };
+
+  if (motion) {
+    const onScreen = new IntersectionObserver(
+      (entries) => entries.forEach(({ target, isIntersecting }) => (isIntersecting ? start : stop)(target as HTMLVideoElement)),
+      { threshold: 0.8 },
+    );
+    document.querySelectorAll<HTMLVideoElement>("video[data-loop]").forEach((video) => {
+      if (!hover) return onScreen.observe(video);
+      video.loop = true;
+      const link = video.closest("a")!;
+      link.addEventListener("mouseenter", () => start(video));
+      link.addEventListener("mouseleave", () => stop(video));
+    });
+  }
+</script>

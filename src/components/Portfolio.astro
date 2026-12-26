@@ -1,0 +1,31 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Header from "./Header.astro";
+import Hero from "./Hero.astro";
+import Web from "./Web.astro";
+import Video from "./Video.astro";
+import About from "./About.astro";
+import Contact from "./Contact.astro";
+import { ui, type Lang } from "../i18n/ui";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+---
+
+<Layout lang={lang}>
+  <div id="top"></div>
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-20 focus:rounded-full focus:bg-cream focus:px-5 focus:py-3 focus:text-ink">
+    {ui[lang].skip}
+  </a>
+  <Header lang={lang} />
+  <main id="main">
+    <Hero lang={lang} />
+    <Web lang={lang} />
+    <Video lang={lang} />
+    <About lang={lang} />
+  </main>
+  <Contact lang={lang} />
+</Layout>

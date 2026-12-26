@@ -1,31 +1,86 @@
 @import "tailwindcss";
 
-html {
-  scroll-behavior: smooth;
+@theme inline {
+  --font-display: var(--font-condensed);
+  --font-sans: var(--font-text);
 }
 
-body {
-  font-family: "Inter", system-ui, sans-serif;
-  background-color: #020617;
-  color: #f8fafc;
-  overflow-x: hidden;
+@theme {
+  --color-ink: #010736;
+  --color-panel: #0d1c42;
+  --color-mist: #bdb9b4;
+  --color-brand: #22396f;
+  --color-cream: #fcf1d0;
 }
 
-::selection {
-  background-color: rgba(59, 130, 246, 0.3);
-  color: #fff;
+@layer base {
+  html {
+    background-color: var(--color-ink);
+    color: var(--color-cream);
+    scroll-behavior: smooth;
+    scroll-padding-top: 6.5rem;
+  }
+
+  :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  ::selection {
+    background-color: var(--color-brand);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+    }
+  }
 }
 
-::-webkit-scrollbar {
-  width: 8px;
+/* A full-length capture that scrolls inside its frame as the visitor scrolls the page. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .page-frame {
+      container-type: size;
+      view-timeline: --page-frame;
+    }
+
+    .page-frame > img {
+      animation: page-scroll linear both;
+      animation-timeline: --page-frame;
+      animation-range: contain 35% exit 70%;
+    }
+  }
 }
-::-webkit-scrollbar-track {
-  background: #020617;
+
+@keyframes page-scroll {
+  to {
+    transform: translateY(max(-100% + 100cqh, -130cqh));
+  }
 }
-::-webkit-scrollbar-thumb {
-  background: #1d4ed8;
-  border-radius: 4px;
+
+/* The range input sits invisibly over the hero timeline; a 1px thumb keeps it aligned with the playhead. */
+.scrubber {
+  appearance: none;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
 }
-::-webkit-scrollbar-thumb:hover {
-  background: #3b82f6;
+
+.scrubber::-webkit-slider-thumb {
+  appearance: none;
+  width: 1px;
+  height: 100%;
+}
+
+.scrubber::-moz-range-thumb {
+  width: 1px;
+  height: 100%;
+  border: 0;
 }
