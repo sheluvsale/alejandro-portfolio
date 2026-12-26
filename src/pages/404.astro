@@ -1,0 +1,35 @@
+---
+import { Image } from "astro:assets";
+import logo from "../assets/logo.png";
+import Layout from "../layouts/Layout.astro";
+
+// Vercel serves this one page for every broken link, so it speaks both languages.
+const messages = [
+  { lang: "en", title: "This page didn't make the final cut.", back: "Back to the portfolio", href: "/", style: "bg-brand hover:bg-cream hover:text-ink" },
+  { lang: "es", title: "Esta página no llegó al corte final.", back: "Volver al portafolio", href: "/es/", style: "bg-cream text-ink hover:bg-mist" },
+];
+---
+
+<Layout lang="en" errorTitle="404 | Ale">
+  <main class="mx-auto flex min-h-svh max-w-[1500px] flex-col px-4 py-5 sm:px-8">
+    <a href="/" class="flex items-center gap-2.5 self-start font-display text-3xl font-extrabold">
+      <Image src={logo} alt="" width={36} height={36} loading="eager" />
+      Ale
+    </a>
+    <div class="my-auto py-12">
+      <h1 class="font-display text-[clamp(7rem,24vw,18rem)] leading-[0.8] font-extrabold">404</h1>
+      <div class="mt-12 grid gap-10 md:grid-cols-2">
+        {
+          messages.map(({ lang, title, back, href, style }) => (
+            <div lang={lang}>
+              <p class="font-display text-4xl leading-none font-extrabold text-balance md:text-5xl">{title}</p>
+              <a href={href} class:list={["mt-6 inline-block rounded-full px-6 py-3 font-semibold transition-colors", style]}>
+                {back}
+              </a>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </main>
+</Layout>

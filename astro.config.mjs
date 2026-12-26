@@ -1,11 +1,16 @@
 // @ts-check
 import { defineConfig, fontProviders } from 'astro/config';
 
+import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
+
+// Vercel provides the project's production domain on every build.
+const domain = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://alejandro-portfolio-puce.vercel.app',
+  site: domain ? `https://${domain}` : 'http://localhost:4321',
+  integrations: [sitemap({ i18n: { defaultLocale: 'en', locales: { en: 'en', es: 'es' } } })],
   fonts: [
     {
       provider: fontProviders.google(),
